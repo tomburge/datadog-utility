@@ -12,30 +12,30 @@ This document describes how to release a new version of `ddutil` to PyPI.
 
 ### 1. Update Version
 
-Edit `pyproject.toml` and update the version:
+Do not edit a hardcoded version in `pyproject.toml`.
 
-```toml
-[project]
-version = "0.2.0"  # Update this line
-```
+This project uses VCS-based versioning (`hatch-vcs`), so the package version comes from Git tags (for example `v0.2.9`).
 
-### 2. Update ROADMAP.md (if needed)
-
-Mark completed features and add new planned features.
-
-### 3. Commit Changes
+Choose the next semantic version and create a tag:
 
 ```bash
-git add pyproject.toml ROADMAP.md
-git commit -m "Bump version to 0.2.0"
+git tag v0.2.9
+git push origin v0.2.9
+```
+
+### 2. Commit Changes
+
+```bash
+git add .
+git commit -m "Prepare release v0.2.9"
 git push origin main
 ```
 
-### 4. Create a GitHub Release
+### 3. Create a GitHub Release
 
 1. Go to: <https://github.com/tomburge/datadog-utility/releases/new>
-2. Click "Choose a tag" and create a new tag: `v0.2.0`
-3. Enter release title: `v0.2.0 - <Release Name>`
+2. Click "Choose a tag" and select the already-pushed tag: `v0.2.9`
+3. Enter release title: `v0.2.9 - <Release Name>`
 4. Add release notes describing:
    - New features
    - Bug fixes
@@ -43,17 +43,21 @@ git push origin main
    - Upgrade instructions (if needed)
 5. Click "Publish release"
 
-### 5. Automatic Publishing
+### 4. Automatic Publishing
 
 The GitHub Action will automatically:
 
 1. Build the distribution packages (wheel + source)
 2. Validate the packages
-3. Publish to PyPI (using trusted publishing)
+3. Publish to TestPyPI (using trusted publishing)
+4. Publish to PyPI (using trusted publishing) only after the TestPyPI publish workflow succeeds
+
+`Publish to TestPyPI` triggers on version tags matching `v*`.
+`Publish to PyPI` triggers from a successful `Publish to TestPyPI` run.
 
 Monitor the workflow at: <https://github.com/tomburge/datadog-utility/actions>
 
-### 6. Verify Publication
+### 5. Verify Publication
 
 Check that the new version appears on PyPI:
 
@@ -68,12 +72,9 @@ ddutil --version
 
 ## Testing Before Release
 
-### Test with TestPyPI First
+### Validate TestPyPI Publication
 
-1. Go to Actions → "Publish to PyPI" → "Run workflow"
-2. Select `testpypi` from the dropdown
-3. Click "Run workflow"
-4. After successful publish, test installation:
+After pushing a release tag, wait for "Publish to TestPyPI" to complete, then test installation:
 
    ```bash
    pip install --index-url https://test.pypi.org/simple/ --extra-index-url https://pypi.org/simple/ ddutil
@@ -149,6 +150,7 @@ Note: PyPI doesn't allow re-uploading the same version number. If there's an iss
 2. Verify trusted publishing is configured on PyPI
 3. Ensure the tag follows the pattern `v*` (e.g., `v0.1.0`)
 4. Check that the PyPI project name matches `ddutil`
+5. If upload fails with "file already exists", create and push a new version tag and re-run
 
 ### Installation Issues
 

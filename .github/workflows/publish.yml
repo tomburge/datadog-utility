@@ -1,11 +1,10 @@
 name: Publish to PyPI
 
-# Triggered when a GitHub release is published.
-# Can also be triggered manually.
+# Triggered only after a successful TestPyPI publish workflow.
 on:
-  release:
-    types: [published]
-  workflow_dispatch:
+  workflow_run:
+    workflows: ["Publish to TestPyPI"]
+    types: [completed]
 
 permissions:
   contents: read
@@ -14,10 +13,12 @@ jobs:
   build:
     name: Build distribution
     runs-on: ubuntu-latest
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
 
     steps:
       - uses: actions/checkout@v6.0.2
         with:
+          ref: ${{ github.event.workflow_run.head_sha }}
           fetch-depth: 0
 
       - name: Set up Python
@@ -37,7 +38,7 @@ jobs:
         run: twine check dist/*
 
       - name: Upload distribution packages
-        uses: actions/upload-artifact@v7.0.0
+        uses: actions/upload-artifact@v7.0.1
         with:
           name: python-package-distributions
           path: dist/
