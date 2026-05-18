@@ -49,7 +49,6 @@ from .common.utils import set_env_variables
 import certifi  # type: ignore
 from datadog_api_client import Configuration  # type: ignore
 
-
 #########################################################################################
 ### Initialize
 #########################################################################################
@@ -691,6 +690,7 @@ def apply(
         "appconfig:List*",
         "app-integrations:List*",
         "b2bi:List*",
+        "bedrock-agentcore:List*",
         "bcm-data-exports:Get*",
         "bcm-data-exports:List*",
         "bedrock:List*",
