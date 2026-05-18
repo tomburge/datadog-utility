@@ -52,7 +52,7 @@ The GitHub Action will automatically:
 3. Publish to TestPyPI (using trusted publishing)
 4. Publish to PyPI (using trusted publishing) only after the TestPyPI publish workflow succeeds
 
-`Publish to TestPyPI` triggers on version tags matching `v*`.
+`Publish to TestPyPI` triggers on version tags matching `v*` and on published GitHub releases.
 `Publish to PyPI` triggers from a successful `Publish to TestPyPI` run.
 
 Monitor the workflow at: <https://github.com/tomburge/datadog-utility/actions>

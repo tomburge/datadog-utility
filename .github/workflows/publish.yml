@@ -21,6 +21,17 @@ jobs:
           ref: ${{ github.event.workflow_run.head_sha }}
           fetch-depth: 0
 
+      - name: Verify release tag exists for tested commit
+        shell: bash
+        run: |
+          TAGS=$(git tag --points-at "${{ github.event.workflow_run.head_sha }}" "v*")
+          if [ -z "$TAGS" ]; then
+            echo "No release tag matching v* points at commit ${{ github.event.workflow_run.head_sha }}"
+            exit 1
+          fi
+          echo "Release tags on tested commit:"
+          echo "$TAGS"
+
       - name: Set up Python
         uses: actions/setup-python@v6.2.0
         with:

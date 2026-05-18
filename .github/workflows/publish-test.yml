@@ -1,10 +1,12 @@
 name: Publish to TestPyPI
 
-# Triggered only when a version tag is pushed.
+# Triggered when a version tag is pushed or a GitHub release is published.
 on:
   push:
     tags:
       - "v*"
+  release:
+    types: [published]
 
 permissions:
   contents: read
@@ -23,6 +25,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6.0.2
         with:
+          ref: ${{ github.event_name == 'release' && github.event.release.tag_name || github.ref }}
           fetch-depth: 0
 
       - name: Set up Python
